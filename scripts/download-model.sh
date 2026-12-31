@@ -16,7 +16,10 @@ fetch_verified() {
         echo "Destination exists but failed verification; move it aside first: ${dest}" >&2
         return 1
     fi
-    curl --fail --location --retry 5 --continue-at - --output "${partial}" "${url}"
+    # A complete partial file only needs the rename; resuming it would fail.
+    if ! verify "${partial}" "${size}" "${hash}"; then
+        curl --fail --location --retry 5 --continue-at - --output "${partial}" "${url}"
+    fi
     verify "${partial}" "${size}" "${hash}" || {
         echo "Verification failed: ${partial}" >&2; return 1
     }

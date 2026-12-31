@@ -11,6 +11,9 @@ hash="$(sha256sum "${tmp}/source" | cut -d ' ' -f 1)"
 fetch_verified "file://${tmp}/source" "${tmp}/model" "${size}" "${hash}"
 rm "${tmp}/source"
 fetch_verified 'file:///does-not-exist' "${tmp}/model" "${size}" "${hash}"
+mv "${tmp}/model" "${tmp}/model.partial"
+fetch_verified 'file:///does-not-exist' "${tmp}/model" "${size}" "${hash}"
+[ -f "${tmp}/model" ] && [ ! -e "${tmp}/model.partial" ]
 printf 'bad' >"${tmp}/bad.partial"
 if verify "${tmp}/bad.partial" "${size}" "${hash}"; then
     echo 'Corrupt file accepted' >&2
