@@ -80,15 +80,35 @@ a failed load remains unhealthy. The server itself may answer before ready.
 
 For an update, review the upstream release and compatibility, update the pinned
 commit and (if needed) base and config, then run lint and CI build/smoke checks.
-Tag a reviewed commit `vX.Y.Z`: the release workflow builds, smoke-tests,
-publishes `ghcr.io/sebgru/basalt`, signs the digest with cosign, and creates a
-GitHub release. Update a deployment by selecting the reviewed version tag and
-recreating the service; keep the prior tag for rollback. The model's own pin and
-checksum must be reviewed separately.
+Update a deployment by selecting a reviewed version tag and recreating the
+service; keep the prior tag for rollback. The model's own pin and checksum must
+be reviewed separately.
+
+## Releasing
+
+Merging to the default branch publishes nothing. An image is released only when
+a version tag is pushed. The tag must look like `vX.Y.Z` (for example
+`v0.1.0`).
+
+1. Review the pinned upstream commit, model pin/checksum and config.
+2. Run `./scripts/lint.sh` and `./tests/smoke-test.sh basalt:test` locally or in
+   the dev container.
+3. Tag the reviewed commit and push the tag:
+
+   ```sh
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+The release workflow verifies the tag format, runs lint, builds and smoke-tests
+the image, publishes `ghcr.io/sebgru/basalt` with the version tag, signs the
+digest with cosign, and creates a GitHub release with generated notes.
 
 ## Development
 
-Run `./scripts/install-lint-tools.sh` and `./scripts/lint.sh` to match CI.
+Open the repository in the dev container (VS Code: *Reopen in Container*). It
+provides Docker-in-Docker, the GitHub CLI with the host's credentials, and the
+same pinned lint tools as CI. Run `./scripts/lint.sh` to match CI.
 `./tests/smoke-test.sh basalt:test` tests a locally built image without a GPU or
 model. Source builds require substantial runner disk space; set the repository
 variable `RELEASE_RUNNER` to a suitable runner if GitHub-hosted space is not
