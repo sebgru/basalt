@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # The source commit is the peeled upstream v0.12.0 tag.
-FROM nvcr.io/nvidia/cuda:13.4.3-devel-ubuntu24.04 AS builder
+FROM nvcr.io/nvidia/cuda:13.5.1-devel-ubuntu24.04 AS builder
 ARG BASALT_COMMIT=09a63c28966a905ba28752d74fd99a7ce970c961
 ARG BASALT_MODELS=qwen4exp
 # hadolint ignore=DL3008
@@ -16,7 +16,7 @@ RUN git init && git remote add origin https://github.com/jesdga95/basalt.git \
        cmake --build build -j"$(nproc)" \
     && rm -rf docs/img docs/community docs/assets
 
-FROM nvcr.io/nvidia/cuda:13.4.3-runtime-ubuntu24.04
+FROM nvcr.io/nvidia/cuda:13.5.1-runtime-ubuntu24.04
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates libavcodec60 libavformat60 libavutil58 libswscale7 python3 \
