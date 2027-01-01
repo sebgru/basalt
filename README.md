@@ -48,7 +48,7 @@ Example `compose.yaml` (create `models`, `data` and the secret file first):
 ```yaml
 services:
   basalt:
-    image: ghcr.io/sebgru/basalt:0.1.0
+    image: ghcr.io/sebgru/basalt:0.1.1
     restart: unless-stopped
     gpus:
       - driver: nvidia
@@ -88,7 +88,7 @@ be reviewed separately.
 
 Merging to the default branch publishes nothing. An image is released only when
 a version tag is pushed. The tag must look like `vX.Y.Z` (for example
-`v0.1.0`).
+`v0.1.1`).
 
 1. Review the pinned upstream commit, model pin/checksum and config.
 2. Run `./scripts/lint.sh` and `./tests/smoke-test.sh basalt:test` locally or in
@@ -96,8 +96,8 @@ a version tag is pushed. The tag must look like `vX.Y.Z` (for example
 3. Tag the reviewed commit and push the tag:
 
    ```sh
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.1.1
+   git push origin v0.1.1
    ```
 
 The release workflow verifies the tag format, runs lint, builds and smoke-tests
