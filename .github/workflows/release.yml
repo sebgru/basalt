@@ -81,15 +81,29 @@ jobs:
         env:
           IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
         run: |
+          image_ref=""
           while IFS= read -r tag; do
             [ -n "${tag}" ] || continue
             docker tag basalt:release "${tag}"
-            docker push "${tag}"
+            if ! push_output="$(docker push "${tag}" 2>&1)"; then
+              printf '%s\n' "${push_output}" >&2
+              exit 1
+            fi
+            printf '%s\n' "${push_output}"
+            if [ -z "${image_ref}" ]; then
+              digest="$(printf '%s\n' "${push_output}" |
+                sed -n 's/.*digest: \(sha256:[0-9a-f]\{64\}\).*/\1/p' | tail -n1)"
+              if [ -n "${digest}" ]; then
+                image_ref="${tag%:*}@${digest}"
+              fi
+            fi
           done <<< "${IMAGE_TAGS}"
 
-          first_tag="$(printf '%s\n' "${IMAGE_TAGS}" | head -n1)"
-          digest="$(docker inspect --format='{{index .RepoDigests 0}}' "${first_tag}")"
-          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+          if [ -z "${image_ref}" ]; then
+            echo "Could not determine the published image digest" >&2
+            exit 1
+          fi
+          echo "digest=${image_ref}" >> "${GITHUB_OUTPUT}"
 
       - name: Install cosign
         uses: sigstore/cosign-installer@v3
